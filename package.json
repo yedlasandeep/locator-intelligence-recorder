@@ -1,0 +1,20 @@
+{
+  "name": "locator-intelligence-recorder",
+  "version": "0.4.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Playwright-based recorder that exports locator intelligence JSON for test automation.",
+  "bin": {
+    "locator-recorder": "bin/locator-recorder.js"
+  },
+  "scripts": {
+    "record": "node bin/locator-recorder.js",
+    "test": "node --test --test-concurrency=1"
+  },
+  "dependencies": {
+    "playwright": "1.60.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

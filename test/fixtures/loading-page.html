@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Loading Intelligence</title>
+    <style>
+      @keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }
+      .hidden { display: none; }
+      .company-busy { width: 80px; height: 24px; background: #ddd; }
+      .decorative { width: 20px; height: 20px; animation: pulse 0.2s infinite; }
+      .skeleton-surface { width: 50vw; height: 20vh; animation: pulse 0.2s infinite; }
+      .skeleton-surface span { display: block; width: 80%; height: 10px; margin: 8px; background: #ddd; }
+    </style>
+  </head>
+  <body>
+    <button data-testid="semantic-action">Semantic</button>
+    <button data-testid="overlay-action">Overlay</button>
+    <button data-testid="custom-action">Custom</button>
+    <button data-testid="skeleton-action">Skeleton</button>
+    <button data-testid="sequential-action">Sequential</button>
+    <button data-testid="persistent-action">Persistent</button>
+    <button data-testid="shadow-action">Shadow</button>
+    <button data-testid="no-loader-action">No Loader</button>
+    <input data-testid="typeahead-input">
+    <select data-testid="loading-select"><option>One</option><option>Two</option></select>
+    <input data-testid="loading-file" type="file">
+    <input data-testid="enter-input">
+    <div data-testid="loading-drag-source" draggable="true">Drag</div>
+    <div data-testid="loading-drop-target">Drop</div>
+
+    <div data-testid="preexisting-progress" role="progressbar">Existing progress</div>
+    <div data-testid="semantic-loader" role="progressbar" class="hidden">Loading</div>
+    <div data-testid="custom-loader" class="company-busy hidden"></div>
+    <div data-testid="decorative-animation" class="decorative"></div>
+    <div data-testid="hidden-template" class="spinner hidden"></div>
+    <div id="shadow-host"></div>
+    <iframe title="loading-frame" src="loading-frame.html"></iframe>
+
+    <script>
+      const showFor = (element, duration = 140) => {
+        element.classList.remove("hidden");
+        setTimeout(() => element.classList.add("hidden"), duration);
+      };
+
+      document.querySelector("[data-testid='semantic-action']").addEventListener("click", () => {
+        setTimeout(() => showFor(document.querySelector("[data-testid='semantic-loader']")), 100);
+      });
+
+      document.querySelector("[data-testid='overlay-action']").addEventListener("click", () => {
+        const overlay = document.createElement("div");
+        overlay.dataset.testid = "visual-overlay";
+        Object.assign(overlay.style, {
+          position: "fixed", inset: "0", background: "rgba(255,255,255,.8)", zIndex: "100", pointerEvents: "auto"
+        });
+        document.body.appendChild(overlay);
+        setTimeout(() => overlay.remove(), 140);
+      });
+
+      document.querySelector("[data-testid='custom-action']").addEventListener("click", () => {
+        showFor(document.querySelector("[data-testid='custom-loader']"));
+      });
+
+      document.querySelector("[data-testid='skeleton-action']").addEventListener("click", () => {
+        const skeleton = document.createElement("div");
+        skeleton.dataset.testid = "visual-skeleton";
+        skeleton.className = "skeleton-surface";
+        skeleton.innerHTML = "<span></span><span></span><span></span>";
+        document.body.appendChild(skeleton);
+        setTimeout(() => skeleton.remove(), 140);
+      });
+
+      document.querySelector("[data-testid='sequential-action']").addEventListener("click", () => {
+        const first = document.querySelector("[data-testid='semantic-loader']");
+        first.classList.remove("hidden");
+        setTimeout(() => {
+          first.classList.add("hidden");
+          const second = document.createElement("div");
+          second.dataset.testid = "second-loader";
+          second.setAttribute("aria-busy", "true");
+          second.textContent = "Busy";
+          document.body.appendChild(second);
+          setTimeout(() => second.remove(), 140);
+        }, 100);
+      });
+
+      document.querySelector("[data-testid='persistent-action']").addEventListener("click", () => {
+        document.querySelector("[data-testid='semantic-loader']").classList.remove("hidden");
+      });
+
+      const shadowRoot = document.getElementById("shadow-host").attachShadow({ mode: "open" });
+      shadowRoot.innerHTML = "<style>.hidden{display:none}</style><div class='spinner hidden' data-testid='shadow-loader'>Shadow loading</div>";
+      document.querySelector("[data-testid='shadow-action']").addEventListener("click", () => {
+        showFor(shadowRoot.querySelector("[data-testid='shadow-loader']"));
+      });
+
+      const semanticLoader = document.querySelector("[data-testid='semantic-loader']");
+      document.querySelector("[data-testid='typeahead-input']").addEventListener("input", () => showFor(semanticLoader));
+      document.querySelector("[data-testid='loading-select']").addEventListener("change", () => showFor(semanticLoader));
+      document.querySelector("[data-testid='loading-file']").addEventListener("change", () => showFor(semanticLoader));
+      document.querySelector("[data-testid='enter-input']").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") showFor(semanticLoader);
+      });
+      document.querySelector("[data-testid='loading-drop-target']").addEventListener("dragover", (event) => event.preventDefault());
+      document.querySelector("[data-testid='loading-drop-target']").addEventListener("drop", (event) => {
+        event.preventDefault();
+        showFor(semanticLoader);
+      });
+    </script>
+  </body>
+</html>

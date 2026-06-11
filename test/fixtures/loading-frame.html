@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Loading Frame</title>
+    <style>.hidden { display: none; }</style>
+  </head>
+  <body>
+    <button data-testid="frame-action">Frame Action</button>
+    <div data-testid="frame-loader" aria-busy="true" class="hidden">Frame loading</div>
+    <iframe title="nested-loading-frame" src="loading-nested-frame.html"></iframe>
+    <script>
+      document.querySelector("[data-testid='frame-action']").addEventListener("click", () => {
+        const loader = document.querySelector("[data-testid='frame-loader']");
+        loader.classList.remove("hidden");
+        setTimeout(() => loader.classList.add("hidden"), 140);
+      });
+    </script>
+  </body>
+</html>

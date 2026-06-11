@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Journey Start</title>
+    <style>
+      #loginModal {
+        border: 1px solid #555;
+        padding: 12px;
+        display: none;
+      }
+      #loginModal.open {
+        display: block;
+      }
+      .spinner {
+        display: none;
+      }
+      .spinner.active {
+        display: block;
+      }
+      #dragSource, #dropTarget {
+        width: 120px;
+        height: 40px;
+        margin: 8px;
+        border: 1px solid #333;
+      }
+    </style>
+  </head>
+  <body>
+    <label for="username">Username</label>
+    <input id="username" name="username" data-testid="username-input">
+
+    <button id="alertButton" data-testid="alert-button">Show Alert</button>
+    <button id="modalButton" data-testid="modal-button">Open Modal</button>
+    <button id="spinnerButton" data-testid="spinner-button">Save With Spinner</button>
+    <button id="hoverTarget" data-testid="hover-target">Hover Target</button>
+    <div id="dragSource" data-testid="drag-source" draggable="true">Drag Source</div>
+    <div id="dropTarget" data-testid="drop-target">Drop Target</div>
+    <button id="popupLink" data-testid="popup-link">Open Popup</button>
+    <a id="dashboardLink" data-testid="dashboard-link" href="journey-dashboard.html">Go Dashboard</a>
+
+    <div id="loginModal" role="dialog" aria-modal="true" aria-label="Login modal">
+      <button id="modalConfirm" data-testid="modal-confirm">Confirm Modal</button>
+    </div>
+
+    <div class="spinner" role="progressbar">Saving</div>
+
+    <script>
+      document.getElementById("alertButton").addEventListener("click", () => alert("Saved successfully"));
+      document.getElementById("modalButton").addEventListener("click", () => {
+        document.getElementById("loginModal").classList.add("open");
+      });
+      document.getElementById("spinnerButton").addEventListener("click", () => {
+        const spinner = document.querySelector(".spinner");
+        spinner.classList.add("active");
+        setTimeout(() => spinner.classList.remove("active"), 350);
+      });
+      document.getElementById("popupLink").addEventListener("click", () => {
+        window.open("popup.html", "_blank");
+      });
+      document.getElementById("dropTarget").addEventListener("dragover", (event) => event.preventDefault());
+      document.getElementById("dropTarget").addEventListener("drop", (event) => event.preventDefault());
+    </script>
+  </body>
+</html>

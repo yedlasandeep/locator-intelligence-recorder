@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Nested Loading Frame</title>
+    <style>.hidden { display: none; }</style>
+  </head>
+  <body>
+    <button data-testid="nested-frame-action">Nested Frame Action</button>
+    <div data-testid="nested-frame-loader" role="progressbar" class="hidden">Nested loading</div>
+    <script>
+      document.querySelector("[data-testid='nested-frame-action']").addEventListener("click", () => {
+        const loader = document.querySelector("[data-testid='nested-frame-loader']");
+        loader.classList.remove("hidden");
+        setTimeout(() => loader.classList.add("hidden"), 140);
+      });
+    </script>
+  </body>
+</html>
