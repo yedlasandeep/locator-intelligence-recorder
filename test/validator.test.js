@@ -29,6 +29,23 @@ test("collectCandidates excludes positional XPath", () => {
   ]);
 });
 
+test("collectCandidates tolerates null primary locators", () => {
+  const candidates = collectCandidates({
+    locators: {
+      primary: null,
+      fallbacks: ["css:.fallback"]
+    },
+    validation: [
+      { locator: null, strategy: "css", score: 80 },
+      { locator: "xpath://a[normalize-space()='Edit']", strategy: "visible-text", score: 62 }
+    ]
+  });
+  assert.deepEqual(new Set(candidates.map((candidate) => candidate.locator)), new Set([
+    "css:.fallback",
+    "xpath://a[normalize-space()='Edit']"
+  ]));
+});
+
 test("fingerprint comparison weights semantic identity", () => {
   const similarity = compareFingerprints(
     { tag: "button", text: "Save", ariaLabel: "Save record" },

@@ -468,8 +468,10 @@ function resolveLocator(page, item, locatorValue) {
 function collectCandidates(item) {
   const validation = item.validation || [];
   const byLocator = new Map();
-  const add = (locator, strategy = inferStrategy(locator), score = inferScore(strategy), preferred = false) => {
+  const add = (locator, strategy = null, score = null, preferred = false) => {
     if (!locator || isPositionalXPath(locator)) return;
+    strategy = strategy || inferStrategy(locator);
+    score = score ?? inferScore(strategy);
     const existing = byLocator.get(locator);
     if (existing) {
       existing.score = Math.max(existing.score, score || 0);
@@ -479,7 +481,7 @@ function collectCandidates(item) {
     }
     byLocator.set(locator, { locator, strategy, score, preferred });
   };
-  add(item.locators?.primary, inferStrategy(item.locators?.primary), inferScore(inferStrategy(item.locators?.primary)), true);
+  add(item.locators?.primary, null, null, true);
   for (const locator of item.locators?.fallbacks || []) add(locator);
   for (const entry of validation) add(entry.locator, entry.strategy, entry.score);
   return Array.from(byLocator.values()).sort((a, b) => Number(b.preferred) - Number(a.preferred) || b.score - a.score);
@@ -611,13 +613,14 @@ function isDynamicValue(value) {
 }
 
 function inferStrategy(locator = "") {
+  if (!locator) return "unknown";
   if (locator.startsWith("css:#")) return "stable-id";
   if (locator.includes("data-testid")) return "data-testid";
   if (locator.startsWith("xpath:")) return "xpath";
   return "css";
 }
 
-function inferScore(strategy) {
+function inferScore(strategy = "unknown") {
   if (strategy === "data-testid") return 100;
   if (strategy === "stable-id") return 90;
   if (strategy.includes("xpath")) return 60;
